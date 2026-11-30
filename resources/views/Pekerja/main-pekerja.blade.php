@@ -29,10 +29,20 @@
     </style>
 
     {{-- ================================
-        1. STATS OVERVIEW CARD
+        1. STATS OVERVIEW CARD (3 TOP, 2 BOTTOM)
     ================================= --}}
+    @php
+        $isGlobalRole = in_array(strtolower(trim(Auth::user()->role ?? '')), ['admin', 'hrd', 'superadmin']);
+        $statInternalPendingCount = $isGlobalRole
+            ? (isset($pendingInternalList) ? $pendingInternalList->count() : 0)
+            : (isset($myPendingList) ? $myPendingList->where('is_self_registered', false)->count() : 0);
+        $statMandiriPendingCount = $isGlobalRole
+            ? (isset($pendingMandiriList) ? $pendingMandiriList->count() : 0)
+            : (isset($myPendingList) ? $myPendingList->where('is_self_registered', true)->count() : 0);
+    @endphp
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    {{-- TOP ROW: 3 CARDS --}}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
 
         {{-- CARD 1: TOTAL PEKERJA --}}
         <div
@@ -80,28 +90,7 @@
             </div>
         </div>
 
-        {{-- CARD 3: PEKERJA PENDING --}}
-        <div
-            class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="flex justify-between items-start z-10 relative">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Pekerja Pending</p>
-                    <h3 class="text-3xl font-extrabold text-gray-900">{{ $pekerjaPendingCount ?? 0 }}</h3>
-                </div>
-                <div
-                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-            </div>
-            <div
-                class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-amber-300 opacity-0 group-hover:opacity-100 transition-opacity">
-            </div>
-        </div>
-
-        {{-- CARD 4: TIDAK AKTIF --}}
+        {{-- CARD 3: TIDAK AKTIF --}}
         <div
             class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
             <div class="flex justify-between items-start z-10 relative">
@@ -119,6 +108,56 @@
             </div>
             <div
                 class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-red-300 opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+        </div>
+
+    </div>
+
+    {{-- BOTTOM ROW: 2 CARDS --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+
+        {{-- CARD 4: PEKERJA PENDING --}}
+        <div
+            class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            <div class="flex justify-between items-start z-10 relative">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Pekerja Pending</p>
+                    <h3 class="text-3xl font-extrabold text-gray-900">{{ $statInternalPendingCount }}</h3>
+                </div>
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-amber-300 opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+        </div>
+
+        {{-- CARD 5: MANDIRI PENDING --}}
+        <div
+            class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            <div class="flex justify-between items-start z-10 relative">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Mandiri Pending</p>
+                    <div class="flex items-baseline gap-2">
+                        <h3 class="text-3xl font-extrabold text-gray-900">{{ $statMandiriPendingCount }}</h3>
+                        <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md">Via Link</span>
+                    </div>
+                </div>
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100 flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                </div>
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity">
             </div>
         </div>
 
@@ -492,25 +531,62 @@
                 @php
                     $pendingCount = $myPendingList->where('status_aktif', 2)->count();
                     $rejectedCount = $myPendingList->where('status_aktif', 4)->count();
+                    $myInternalPendingCount = $myPendingList->where('is_self_registered', false)->count();
+                    $myMandiriPendingCount = $myPendingList->where('is_self_registered', true)->count();
                 @endphp
-                <button type="button" onclick="openPendingModal()"
-                    class="w-full justify-center lg:w-auto flex items-center gap-2 px-3 py-2 {{ $rejectedCount > 0 ? 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100' : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100' }} border rounded-lg text-sm font-bold shadow-sm focus:outline-none transition">
-                    <svg class="w-4 h-4 {{ $rejectedCount > 0 ? 'text-rose-600' : 'text-amber-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Pengajuan Saya</span>
-                    @if($pendingCount > 0)
-                        <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-black text-white bg-amber-600 rounded-full" title="{{ $pendingCount }} Menunggu Persetujuan">
-                            {{ $pendingCount }}
-                        </span>
-                    @endif
-                    @if($rejectedCount > 0)
-                        <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-black text-white bg-rose-600 rounded-full animate-pulse" title="{{ $rejectedCount }} Ditolak HRD">
-                            {{ $rejectedCount }} Ditolak
-                        </span>
-                    @endif
-                </button>
+                <div x-data="{ open: false }" class="relative w-full lg:w-auto">
+                    <button type="button" @click="open = !open" @click.outside="open = false"
+                        class="w-full justify-center lg:w-auto flex items-center gap-2 px-3 py-2 {{ $rejectedCount > 0 ? 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100' : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100' }} border rounded-lg text-sm font-bold shadow-sm focus:outline-none transition">
+                        <svg class="w-4 h-4 {{ $rejectedCount > 0 ? 'text-rose-600' : 'text-amber-600' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Pengajuan Saya</span>
+                        @if($pendingCount > 0)
+                            <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-black text-white bg-amber-600 rounded-full" title="{{ $pendingCount }} Menunggu Persetujuan">
+                                {{ $pendingCount }}
+                            </span>
+                        @endif
+                        @if($rejectedCount > 0)
+                            <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-black text-white bg-rose-600 rounded-full animate-pulse" title="{{ $rejectedCount }} Ditolak HRD">
+                                {{ $rejectedCount }} Ditolak
+                            </span>
+                        @endif
+                        <svg class="w-4 h-4 {{ $rejectedCount > 0 ? 'text-rose-600' : 'text-amber-600' }} transition-transform duration-200" :class="{ 'rotate-180': open }"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <div x-show="open" x-transition:enter="transition ease-out duration-100"
+                        x-transition:enter-start="transform opacity-0 scale-95"
+                        x-transition:enter-end="transform opacity-100 scale-100"
+                        x-transition:leave="transition ease-in duration-75"
+                        x-transition:leave-start="transform opacity-100 scale-100"
+                        x-transition:leave-end="transform opacity-0 scale-95" x-cloak
+                        class="absolute left-0 lg:right-0 lg:left-auto mt-2 w-full lg:w-64 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden py-1">
+                        <button type="button" @click="open = false; openPendingModal('internal')"
+                            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-amber-50 hover:text-amber-800 flex items-center justify-between transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                Pekerja Pending
+                            </span>
+                            <span class="px-2 py-0.5 text-xs font-black rounded-full bg-amber-100 text-amber-800">
+                                {{ $myInternalPendingCount }}
+                            </span>
+                        </button>
+                        <button type="button" @click="open = false; openPendingModal('mandiri')"
+                            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-800 flex items-center justify-between transition border-t border-gray-50">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                Mandiri Pending
+                            </span>
+                            <span class="px-2 py-0.5 text-xs font-black rounded-full bg-blue-100 text-blue-800">
+                                {{ $myMandiriPendingCount }}
+                            </span>
+                        </button>
+                    </div>
+                </div>
             @endif
 
             {{-- ADD BUTTON --}}
@@ -563,7 +639,7 @@
                             <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                             </svg>
-                            + Tambah Pekerja
+                            Tambah Pekerja
                         </a>
                         <button type="button" @click="open = false; generateShareLink()"
                             class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 transition border-t border-gray-50">
@@ -571,7 +647,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                             </svg>
-                            + Generate Link
+                            Generate Link
                         </button>
                     </div>
                 </div>
@@ -946,10 +1022,11 @@
         const titleEl = document.getElementById('pendingModalTitle');
         const totalCountEl = document.getElementById('total-count');
         if (titleEl) {
+            const isAdminUser = {{ $isAdmin ? 'true' : 'false' }};
             if (source === 'mandiri') {
-                titleEl.textContent = 'Daftar Approval Mandiri (Link)';
+                titleEl.textContent = isAdminUser ? 'Daftar Approval Mandiri (Link)' : 'Pengajuan Mandiri (Link)';
             } else if (source === 'internal') {
-                titleEl.textContent = 'Daftar Approval Pekerja';
+                titleEl.textContent = isAdminUser ? 'Daftar Approval Pekerja' : 'Pengajuan Pekerja Saya';
             }
         }
 

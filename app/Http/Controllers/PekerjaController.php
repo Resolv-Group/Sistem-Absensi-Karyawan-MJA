@@ -1031,7 +1031,7 @@ class PekerjaController extends Controller
         $link = PekerjaRegistrationLink::create([
             'token' => Str::random(40),
             'created_by' => Auth::id(),
-            'expires_at' => Carbon::now()->addDays(7),
+            'expires_at' => Carbon::now()->addDays(2),
         ]);
 
         return response()->json([
