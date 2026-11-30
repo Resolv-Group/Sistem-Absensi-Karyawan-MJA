@@ -1012,7 +1012,7 @@
                 title: 'Link Pendaftaran Karyawan',
                 icon: 'success',
                 html: `
-                    <p class="text-xs text-gray-600 mb-3">Bagikan link ini kepada karyawan baru untuk mengisi data diri mereka secara mandiri. Link berlaku 1x pengisian hingga <strong>${data.expires_at}</strong>.</p>
+                    <p class="text-xs text-gray-600 mb-3">Bagikan link ini kepada karyawan baru untuk mengisi data diri mereka secara mandiri. Link dapat digunakan selama periode berlaku hingga <strong>${data.expires_at}</strong>.</p>
                     <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl p-2">
                         <input id="generatedShareLinkInput" type="text" readonly value="${data.url}"
                             class="w-full bg-transparent text-xs text-gray-800 font-mono focus:outline-none px-2">

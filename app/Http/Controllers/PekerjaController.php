@@ -1056,10 +1056,6 @@ class PekerjaController extends Controller
             return view('Pekerja.self-register', ['linkStatus' => 'submitted', 'link' => $link]);
         }
 
-        if ($link->isUsed()) {
-            return view('Pekerja.self-register', ['linkStatus' => 'used', 'link' => $link]);
-        }
-
         if ($link->isExpired()) {
             return view('Pekerja.self-register', ['linkStatus' => 'expired', 'link' => $link]);
         }
@@ -1074,7 +1070,7 @@ class PekerjaController extends Controller
     {
         $link = PekerjaRegistrationLink::where('token', $token)->first();
 
-        if (!$link || $link->isUsed() || $link->isExpired()) {
+        if (!$link || $link->isExpired()) {
             return redirect()->route('pekerja.self-register', ['token' => $token]);
         }
 
@@ -1198,11 +1194,6 @@ class PekerjaController extends Controller
                 'status_aktif' => 2, // Pending approval HRD
                 'is_self_registered' => true,
                 'created_by' => $link->created_by,
-            ]);
-
-            $link->update([
-                'used_at' => Carbon::now(),
-                'pekerja_id' => $pekerja->id,
             ]);
 
             DB::commit();
