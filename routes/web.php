@@ -27,6 +27,10 @@ Route::post('/login', [LoginController::class, 'login'])->name('login.process');
 // LOGOUT
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+// PUBLIC PEKERJA SELF-REGISTRATION (VIA GENERATED LINK)
+Route::get('/daftar-mandiri/{token}', [PekerjaController::class, 'showSelfRegisterForm'])->name('pekerja.self-register');
+Route::post('/daftar-mandiri/{token}', [PekerjaController::class, 'storeSelfRegister'])->name('pekerja.self-register.post');
+
 // DASHBOARD
 Route::get('/dashboard', [DashboardController::class, 'viewDashboardMain'])->name('view.dashboard')->middleware('auth');
 Route::post('/penilaian/verify-hrd/{id}', [DashboardController::class, 'verifyPenilaianHrd'])
@@ -122,6 +126,7 @@ Route::middleware(['auth', 'role:hrd,admin,head_supervisor,pic'])->group(functio
     Route::put('/pekerja/ubah/{id}', [PekerjaController::class, 'updatePekerja'])->name('update.pekerja');
     Route::post('/pekerja/approve-bulk', [PekerjaController::class, 'approvePekerjaBulk'])->name('pekerja.approve.bulk');
     Route::post('/pekerja/reject-bulk', [PekerjaController::class, 'rejectPekerjaBulk'])->name('pekerja.reject.bulk');
+    Route::post('/pekerja/generate-link', [PekerjaController::class, 'generateRegistrationLink'])->name('pekerja.generate-link');
     // Route::get('/pekerja/dokumen/{id}', [PekerjaController::class, 'showDokumen'])->name('pekerja.dokumen.show');
     Route::get('/pkwt/dokumen/{id}', [PekerjaController::class, 'showPkwtDokumen'])->name('pkwt.dokumen.show'); // Route for specific PKWT records (Current and History)
     Route::put('/pekerja/toggle-status/{id}', [PekerjaController::class, 'toggleStatus']);

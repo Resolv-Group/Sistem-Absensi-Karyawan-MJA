@@ -436,19 +436,58 @@
                 </div>
             </div>
 
-            {{-- PEKERJA PENDING BUTTON (RIGHT NEXT TO FILTER BUTTON) --}}
+            {{-- PEKERJA PENDING DROPDOWN BUTTON (RIGHT NEXT TO FILTER BUTTON) --}}
             @if (in_array(strtolower(trim(Auth::user()->role ?? '')), ['admin', 'hrd', 'superadmin']))
-                <button type="button" id="pendingPekerjaBtn" onclick="openPendingModal()"
-                    class="w-full justify-center lg:w-auto flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-sm font-bold text-amber-800 shadow-sm hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
-                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Pekerja Pending</span>
-                    <span id="pendingCountBadge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-black text-white bg-amber-600 rounded-full">
-                        {{ $pekerjaPendingCount ?? 0 }}
-                    </span>
-                </button>
+                @php
+                    $internalPendingCount = isset($pendingInternalList) ? $pendingInternalList->count() : 0;
+                    $mandiriPendingCount = isset($pendingMandiriList) ? $pendingMandiriList->count() : 0;
+                @endphp
+                <div x-data="{ open: false }" class="relative w-full lg:w-auto">
+                    <button type="button" id="pendingPekerjaBtn" @click="open = !open" @click.outside="open = false"
+                        class="w-full justify-center lg:w-auto flex items-center gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-sm font-bold text-amber-800 shadow-sm hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Pending</span>
+                        <span id="pendingCountBadge" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-black text-white bg-amber-600 rounded-full">
+                            {{ $pekerjaPendingCount ?? 0 }}
+                        </span>
+                        <svg class="w-4 h-4 text-amber-600 transition-transform duration-200" :class="{ 'rotate-180': open }"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <div x-show="open" x-transition:enter="transition ease-out duration-100"
+                        x-transition:enter-start="transform opacity-0 scale-95"
+                        x-transition:enter-end="transform opacity-100 scale-100"
+                        x-transition:leave="transition ease-in duration-75"
+                        x-transition:leave-start="transform opacity-100 scale-100"
+                        x-transition:leave-end="transform opacity-0 scale-95" x-cloak
+                        class="absolute left-0 lg:right-0 lg:left-auto mt-2 w-full lg:w-64 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden py-1">
+                        <button type="button" @click="open = false; openPendingModal('internal')"
+                            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-amber-50 hover:text-amber-800 flex items-center justify-between transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                Pekerja Pending
+                            </span>
+                            <span class="px-2 py-0.5 text-xs font-black rounded-full bg-amber-100 text-amber-800">
+                                {{ $internalPendingCount }}
+                            </span>
+                        </button>
+                        <button type="button" @click="open = false; openPendingModal('mandiri')"
+                            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-800 flex items-center justify-between transition border-t border-gray-50">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                                Mandiri Pending
+                            </span>
+                            <span class="px-2 py-0.5 text-xs font-black rounded-full bg-blue-100 text-blue-800">
+                                {{ $mandiriPendingCount }}
+                            </span>
+                        </button>
+                    </div>
+                </div>
             @elseif (strtolower(trim(Auth::user()->role ?? '')) === 'pic')
                 @php
                     $pendingCount = $myPendingList->where('status_aktif', 2)->count();
@@ -497,14 +536,55 @@
                 </form>
             @endif
 
-            <a href="{{ route('view.tambah.pekerja') }}"
-                class="w-full justify-center lg:w-auto inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
-                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                Pekerja
-            </a>
+            @if (in_array(strtolower(trim(Auth::user()->role ?? '')), ['hrd', 'pic', 'admin', 'superadmin']))
+                <div x-data="{ open: false }" class="relative w-full lg:w-auto">
+                    <button type="button" @click="open = !open" @click.outside="open = false"
+                        class="w-full justify-center lg:w-auto inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Pekerja
+                        <svg class="ml-2 -mr-0.5 h-4 w-4 transition-transform duration-200" :class="{ 'rotate-180': open }"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <div x-show="open" x-transition:enter="transition ease-out duration-100"
+                        x-transition:enter-start="transform opacity-0 scale-95"
+                        x-transition:enter-end="transform opacity-100 scale-100"
+                        x-transition:leave="transition ease-in duration-75"
+                        x-transition:leave-start="transform opacity-100 scale-100"
+                        x-transition:leave-end="transform opacity-0 scale-95" x-cloak
+                        class="absolute left-0 lg:right-0 lg:left-auto mt-2 w-full lg:w-52 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden py-1">
+                        <a href="{{ route('view.tambah.pekerja') }}"
+                            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2.5 transition">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            + Tambah Pekerja
+                        </a>
+                        <button type="button" @click="open = false; generateShareLink()"
+                            class="w-full px-4 py-2.5 text-left text-sm font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 transition border-t border-gray-50">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                            </svg>
+                            + Generate Link
+                        </button>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('view.tambah.pekerja') }}"
+                    class="w-full justify-center lg:w-auto inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                    <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    Pekerja
+                </a>
+            @endif
         </div>
     </div>
 
@@ -536,7 +616,7 @@
                 </div>
                 <div>
                     {{-- DYNAMIC TITLE --}}
-                    <h3 class="font-bold text-base tracking-tight">
+                    <h3 id="pendingModalTitle" class="font-bold text-base tracking-tight">
                         {{ $isAdmin ? 'Daftar Approval Pekerja' : 'Pengajuan & Status Pekerja Saya' }}
                     </h3>
                     <p class="text-amber-100 text-xs font-medium flex items-center gap-2">
@@ -598,9 +678,11 @@
             matchesFilter(row) {
                 const nama = (row.dataset.workerName || '').toLowerCase();
                 const pic = row.dataset.picName || '';
+                const source = row.dataset.source || 'internal';
                 const matchNama = !this.searchNama || nama.includes(this.searchNama.toLowerCase());
                 const matchPic = !this.filterPic || pic === this.filterPic;
-                return matchNama && matchPic;
+                const matchSource = !window.pendingSourceFilter || window.pendingSourceFilter === 'all' || source === window.pendingSourceFilter;
+                return matchNama && matchPic && matchSource;
             },
             applyFilters() {
                 let visibleCount = 0;
@@ -618,7 +700,7 @@
                     window.updateBulkUI();
                 }
             }
-        }" x-init="$watch('searchNama', () => applyFilters()); $watch('filterPic', () => applyFilters()); $watch('picDropdownOpen', val => { if (!val) searchPic = ''; });">
+        }" x-init="window.applyPendingSourceFilter = () => { applyFilters(); }; $watch('searchNama', () => applyFilters()); $watch('filterPic', () => applyFilters()); $watch('picDropdownOpen', val => { if (!val) searchPic = ''; });">
 
             @if($count > 0)
                 {{-- Filter Bar --}}
@@ -722,7 +804,7 @@
                             $divisiName = $pendingPkwt?->divisi?->nama;
                             $isRejected = ($item->status_aktif == 4);
                         @endphp
-                        <div id="pending-row-{{ $item->id }}" data-worker-name="{{ $item->nama ?? '' }}" data-pic-name="{{ $item->user->name ?? '' }}" class="pending-pekerja-row group {{ $isRejected ? 'bg-rose-50/50 hover:bg-rose-50/80 border-rose-200' : 'bg-white/70 hover:bg-white border-gray-100 hover:border-amber-200/70' }} border p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+                        <div id="pending-row-{{ $item->id }}" data-source="{{ $item->is_self_registered ? 'mandiri' : 'internal' }}" data-worker-name="{{ $item->nama ?? '' }}" data-pic-name="{{ $item->user->name ?? '' }}" class="pending-pekerja-row group {{ $isRejected ? 'bg-rose-50/50 hover:bg-rose-50/80 border-rose-200' : 'bg-white/70 hover:bg-white border-gray-100 hover:border-amber-200/70' }} border p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
                             <div class="flex items-center gap-3">
                                 @if($isAdmin)
                                 <input type="checkbox" name="pekerja_ids[]" value="{{ $item->id }}" class="pekerja-checkbox w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500 transition cursor-pointer mt-0.5 sm:mt-0">
@@ -744,6 +826,11 @@
                                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                                                 <span class="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></span>
                                                 Pending Approval
+                                            </span>
+                                        @endif
+                                        @if($item->is_self_registered)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                Mandiri (Link)
                                             </span>
                                         @endif
                                         @if($unitName)
@@ -851,14 +938,113 @@
     <script src="/js/main-pekerja.js"></script>
 
     <script>
-    function openPendingModal() {
+    window.pendingSourceFilter = 'all';
+
+    function openPendingModal(source = 'all') {
+        window.pendingSourceFilter = source;
+
+        const titleEl = document.getElementById('pendingModalTitle');
+        const totalCountEl = document.getElementById('total-count');
+        if (titleEl) {
+            if (source === 'mandiri') {
+                titleEl.textContent = 'Daftar Approval Mandiri (Link)';
+            } else if (source === 'internal') {
+                titleEl.textContent = 'Daftar Approval Pekerja';
+            }
+        }
+
+        // Uncheck all checkboxes when switching tabs/sources
+        document.querySelectorAll('.pekerja-checkbox').forEach(cb => cb.checked = false);
+        const selectAll = document.getElementById('selectAllPekerja');
+        if (selectAll) {
+            selectAll.checked = false;
+            selectAll.indeterminate = false;
+        }
+
+        if (totalCountEl) {
+            const matchingRows = Array.from(document.querySelectorAll('.pending-pekerja-row')).filter(row => {
+                const rowSource = row.dataset.source || 'internal';
+                return source === 'all' || rowSource === source;
+            });
+            totalCountEl.textContent = matchingRows.length;
+        }
+
         document.getElementById('pendingPekerjaModal')?.classList.remove('hidden');
-        if (typeof window.updateBulkUI === 'function') {
+
+        if (typeof window.applyPendingSourceFilter === 'function') {
+            window.applyPendingSourceFilter();
+        } else if (typeof window.updateBulkUI === 'function') {
             window.updateBulkUI();
         }
     }
     function closePendingModal() {
         document.getElementById('pendingPekerjaModal')?.classList.add('hidden');
+    }
+
+    function generateShareLink() {
+        Swal.fire({
+            title: 'Membuat Link Pendaftaran...',
+            text: 'Mohon tunggu sebentar',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        fetch('{{ route("pekerja.generate-link") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({})
+        })
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Gagal membuat link pendaftaran.');
+            }
+            return data;
+        })
+        .then(data => {
+            Swal.fire({
+                title: 'Link Pendaftaran Karyawan',
+                icon: 'success',
+                html: `
+                    <p class="text-xs text-gray-600 mb-3">Bagikan link ini kepada karyawan baru untuk mengisi data diri mereka secara mandiri. Link berlaku 1x pengisian hingga <strong>${data.expires_at}</strong>.</p>
+                    <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl p-2">
+                        <input id="generatedShareLinkInput" type="text" readonly value="${data.url}"
+                            class="w-full bg-transparent text-xs text-gray-800 font-mono focus:outline-none px-2">
+                        <button type="button" onclick="copyGeneratedLink()"
+                            class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shrink-0 transition">
+                            Salin
+                        </button>
+                    </div>
+                    <p id="copyLinkFeedback" class="text-xs text-emerald-600 font-semibold mt-2 hidden">✓ Link berhasil disalin ke clipboard!</p>
+                `,
+                confirmButtonText: 'Tutup',
+                confirmButtonColor: '#2563eb'
+            });
+        })
+        .catch(err => {
+            Swal.fire({
+                title: 'Gagal',
+                text: err.message,
+                icon: 'error'
+            });
+        });
+    }
+
+    function copyGeneratedLink() {
+        const input = document.getElementById('generatedShareLinkInput');
+        if (!input) return;
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard?.writeText(input.value).catch(() => {
+            document.execCommand('copy');
+        });
+        document.getElementById('copyLinkFeedback')?.classList.remove('hidden');
     }
 
     // --- REUSABLE SWEETALERT HANDLER ---

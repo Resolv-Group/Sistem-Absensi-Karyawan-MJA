@@ -22,7 +22,7 @@ class Pekerja extends Model
 
         'rekening','nama_rek','rt','rw','tempat_lahir','tgl_lahir','tgl_bergabung','tgl_resign','kpj', 'naker',
 
-        'kelamin','status_kawin','pendidikan','status_aktif', 'anak',
+        'kelamin','status_kawin','pendidikan','status_aktif', 'is_self_registered', 'anak',
 
         'nama_emergency','telp_emergency','hubungan_emergency','ibu_kandung',
 

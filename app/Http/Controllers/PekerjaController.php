@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pekerja;
+use App\Models\PekerjaRegistrationLink;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\History;
@@ -128,6 +130,8 @@ class PekerjaController extends Controller
 
         $totalPekerja        = $totalQuery->count();
         $pekerjaBaru         = $baruQuery->count();
+        $pendingInternalList = $pendingPekerjaList->where('is_self_registered', false)->values();
+        $pendingMandiriList  = $pendingPekerjaList->where('is_self_registered', true)->values();
         $pekerjaPendingCount = $isGlobalUser ? $pendingPekerjaList->count() : 0;
         $tidakAktif          = $aktifQuery->count();
 
@@ -227,7 +231,7 @@ class PekerjaController extends Controller
             return view('Pekerja.partials.pekerja-table', compact('pekerja'))->render();
         }
 
-        return view('Pekerja.main-pekerja', compact('pekerja', 'totalPekerja', 'pekerjaBaru', 'tidakAktif', 'pekerjaPendingCount', 'pendingPekerjaList', 'myPendingList', 'units'));
+        return view('Pekerja.main-pekerja', compact('pekerja', 'totalPekerja', 'pekerjaBaru', 'tidakAktif', 'pekerjaPendingCount', 'pendingPekerjaList', 'pendingInternalList', 'pendingMandiriList', 'myPendingList', 'units'));
     }
 
     public function PekerjaAddView()
@@ -890,6 +894,7 @@ class PekerjaController extends Controller
             }
 
             // Mass update: Only activate records that are pending (status_aktif == 2)
+            Pekerja::whereIn('id', $ids)->where('status_aktif', 2)->whereNull('tgl_bergabung')->update(['tgl_bergabung' => Carbon::today()->toDateString()]);
             Pekerja::whereIn('id', $ids)->where('status_aktif', 2)->update(['status_aktif' => 1]);
             PKWT::whereIn('id_pekerja', $ids)->where('status_aktif', 2)->update(['status_aktif' => 1]);
 
@@ -1011,5 +1016,214 @@ class PekerjaController extends Controller
         
         // Catatan: Jika ingin melihat preview di browser (tidak langsung download), 
         // gunakan return $pdf->stream($fileName);
+    }
+
+    /**
+     * Generate a shareable self-registration link for a new employee (HRD / PIC / Admin).
+     */
+    public function generateRegistrationLink(Request $request)
+    {
+        $userRole = strtolower(trim(auth()->user()->role ?? ''));
+        if (!in_array($userRole, ['hrd', 'pic', 'admin', 'superadmin'])) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized.'], 403);
+        }
+
+        $link = PekerjaRegistrationLink::create([
+            'token' => Str::random(40),
+            'created_by' => Auth::id(),
+            'expires_at' => Carbon::now()->addDays(7),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'url' => route('pekerja.self-register', ['token' => $link->token]),
+            'expires_at' => $link->expires_at->translatedFormat('d F Y H:i'),
+        ]);
+    }
+
+    /**
+     * Public self-registration form for new karyawan via generated link.
+     */
+    public function showSelfRegisterForm($token)
+    {
+        $link = PekerjaRegistrationLink::where('token', $token)->first();
+
+        if (!$link) {
+            return view('Pekerja.self-register', ['linkStatus' => 'invalid', 'link' => null]);
+        }
+
+        if (session('self_register_success')) {
+            return view('Pekerja.self-register', ['linkStatus' => 'submitted', 'link' => $link]);
+        }
+
+        if ($link->isUsed()) {
+            return view('Pekerja.self-register', ['linkStatus' => 'used', 'link' => $link]);
+        }
+
+        if ($link->isExpired()) {
+            return view('Pekerja.self-register', ['linkStatus' => 'expired', 'link' => $link]);
+        }
+
+        return view('Pekerja.self-register', ['linkStatus' => 'valid', 'link' => $link]);
+    }
+
+    /**
+     * Store self-registered karyawan data into pending state (status_aktif = 2).
+     */
+    public function storeSelfRegister(Request $request, $token)
+    {
+        $link = PekerjaRegistrationLink::where('token', $token)->first();
+
+        if (!$link || $link->isUsed() || $link->isExpired()) {
+            return redirect()->route('pekerja.self-register', ['token' => $token]);
+        }
+
+        try {
+            $request->validate(
+                [
+                    'nama' => 'required|string|max:255',
+                    'id_pekerja' => 'nullable|string|max:32',
+                    'nik' => 'required|digits:16|unique:pekerja,nik',
+                    'no_kk' => 'required|digits:16',
+                    'tempat_lahir' => 'required|string|max:100',
+                    'tgl_lahir' => 'required|date',
+                    'kelamin' => 'required|boolean',
+                    'pendidikan' => 'required|string',
+                    'status_kawin' => 'required|string',
+                    'anak' => 'nullable|integer|min:0',
+
+                    'alamat' => 'required|string',
+                    'desa' => 'required|string',
+                    'rt' => 'nullable|string|max:3',
+                    'rw' => 'nullable|string|max:3',
+                    'kota' => 'required|string',
+                    'kecamatan' => 'required|string',
+                    'provinsi' => 'required|string',
+
+                    'email' => 'nullable|email',
+                    'telp' => 'nullable|string|max:16',
+                    'kpj' => 'nullable|string|max:11',
+                    'naker' => 'nullable|string|max:13',
+
+                    'nama_rek' => 'nullable|string',
+                    'rekening' => 'nullable|string|max:30',
+
+                    'nama_emergency' => 'required|string|max:255',
+                    'telp_emergency' => 'required|string|max:16',
+                    'hubungan_emergency' => 'required|string',
+
+                    'ibu_kandung' => 'nullable|string|max:255',
+
+                    'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+                ],
+                [
+                    'nama.required' => 'Nama tidak boleh kosong.',
+                    'nama.max' => 'Nama maksimal 255 karakter.',
+                    'nik.required' => 'NIK wajib diisi.',
+                    'nik.digits' => 'NIK harus 16 digit angka.',
+                    'nik.unique' => 'NIK sudah terdaftar, gunakan NIK lain.',
+                    'no_kk.required' => 'No KK wajib diisi.',
+                    'no_kk.digits' => 'No KK harus 16 digit angka.',
+                    'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
+                    'tempat_lahir.max' => 'Tempat lahir maksimal 100 karakter.',
+                    'tgl_lahir.required' => 'Tanggal lahir wajib diisi.',
+                    'tgl_lahir.date' => 'Tanggal lahir tidak valid.',
+                    'kelamin.required' => 'Jenis kelamin wajib dipilih.',
+                    'kelamin.boolean' => 'Format jenis kelamin tidak valid.',
+                    'pendidikan.required' => 'Pendidikan wajib diisi.',
+                    'status_kawin.required' => 'Status perkawinan wajib diisi.',
+                    'anak.integer' => 'Jumlah anak harus angka.',
+                    'anak.min' => 'Minimal nilai anak adalah 0.',
+                    'alamat.required' => 'Alamat wajib diisi.',
+                    'desa.required' => 'Desa wajib diisi.',
+                    'kota.required' => 'Kota wajib diisi.',
+                    'kecamatan.required' => 'Kecamatan wajib diisi.',
+                    'provinsi.required' => 'Provinsi wajib diisi.',
+                    'email.email' => 'Format email tidak valid.',
+                    'telp.max' => 'No telepon maksimal 16 karakter.',
+                    'rekening.max' => 'No rekening maksimal 30 karakter.',
+                    'nama_emergency.required' => 'Nama kontak darurat wajib diisi.',
+                    'telp_emergency.required' => 'No telepon darurat wajib diisi.',
+                    'telp_emergency.max' => 'No telepon darurat maksimal 16 karakter.',
+                    'hubungan_emergency.required' => 'Hubungan dengan kontak darurat wajib diisi.',
+                    'foto.image' => 'File foto harus berupa gambar.',
+                    'foto.mimes' => 'Format foto harus jpg/jpeg/png.',
+                    'foto.max' => 'Ukuran foto maksimal 2MB.',
+                ]
+            );
+
+            $fotoBlob = null;
+            if ($request->hasFile('foto')) {
+                $fotoBlob = file_get_contents($request->file('foto')->getRealPath());
+            }
+
+            DB::beginTransaction();
+
+            $pekerja = Pekerja::create([
+                'nama' => $request->nama,
+                'id_pekerja' => $request->filled('id_pekerja') ? $request->id_pekerja : ('MND-' . date('ymd') . '-' . strtoupper(Str::random(4))),
+                'nik' => $request->nik,
+                'no_kk' => $request->no_kk,
+                'tempat_lahir' => $request->tempat_lahir,
+                'tgl_lahir' => $request->tgl_lahir,
+                'kelamin' => $request->kelamin,
+                'pendidikan' => $request->pendidikan,
+                'status_kawin' => $request->status_kawin,
+                'anak' => $request->anak ?? 0,
+                'tgl_bergabung' => null,
+                'tgl_resign' => null,
+
+                'alamat' => $request->alamat,
+                'desa' => $request->desa,
+                'rt' => $request->rt,
+                'rw' => $request->rw,
+                'kecamatan' => $request->kecamatan,
+                'kota' => $request->kota,
+                'provinsi' => $request->provinsi,
+                'kpj' => $request->kpj,
+                'naker' => $request->naker,
+
+                'email' => $request->email,
+                'telp' => $request->telp,
+
+                'rekening' => $request->rekening,
+                'nama_rek' => $request->nama_rek,
+
+                'nama_emergency' => $request->nama_emergency,
+                'telp_emergency' => $request->telp_emergency,
+                'hubungan_emergency' => $request->hubungan_emergency,
+                'ibu_kandung' => $request->ibu_kandung,
+
+                'foto' => $fotoBlob,
+                'status_aktif' => 2, // Pending approval HRD
+                'is_self_registered' => true,
+                'created_by' => $link->created_by,
+            ]);
+
+            $link->update([
+                'used_at' => Carbon::now(),
+                'pekerja_id' => $pekerja->id,
+            ]);
+
+            DB::commit();
+
+            return redirect()
+                ->route('pekerja.self-register', ['token' => $token])
+                ->with('self_register_success', 'Data Anda berhasil dikirim dan sedang menunggu persetujuan HRD.');
+        } catch (QueryException $e) {
+            DB::rollBack();
+            \Log::error('SelfRegisterPekerja DB Error: ' . $e->getMessage());
+            return back()
+                ->withInput()
+                ->withErrors(['database' => $this->translateDbError($e)]);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('SelfRegisterPekerja General Error: ' . $e->getMessage());
+            return back()
+                ->withInput()
+                ->withErrors(['general' => 'Terjadi kesalahan sistem. Silakan coba lagi.']);
+        }
     }
 }
