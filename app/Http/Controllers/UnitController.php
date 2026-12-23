@@ -59,7 +59,9 @@ class UnitController extends Controller
         // --- 2. BUILD QUERY ---
         $query = Unit::query()
             ->with(['picUnit.staff', 'namaMitra'])
-            ->withCount('pkwt');
+            ->withCount(['pkwt' => function ($q) {
+                $q->where('status_aktif', 1);
+            }]);
 
         // A. Filter by Search (Name, NIK, KPJ)
         // We check for 'search' (from new JS) or 'q' (fallback)

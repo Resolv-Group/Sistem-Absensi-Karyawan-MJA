@@ -32,7 +32,7 @@
         1. STATS OVERVIEW CARD
     ================================= --}}
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
 
         {{-- CARD 1: TOTAL PEKERJA --}}
         <div
@@ -53,6 +53,27 @@
             {{-- Decorative bottom line --}}
             <div
                 class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-blue-300 opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+        </div>
+
+        {{-- CARD 5: PKWT AKTIF --}}
+        <div
+            class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            <div class="flex justify-between items-start z-10 relative">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">PKWT Aktif</p>
+                    <h3 class="text-3xl font-extrabold text-gray-900">{{ $totalPkwtAktif ?? 0 }}</h3>
+                </div>
+                <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100 flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+            </div>
+            <div
+                class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-indigo-300 opacity-0 group-hover:opacity-100 transition-opacity">
             </div>
         </div>
 
@@ -103,7 +124,7 @@
 
         {{-- CARD 4: TIDAK AKTIF --}}
         <div
-            class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group sm:col-span-2 lg:col-span-1">
             <div class="flex justify-between items-start z-10 relative">
                 <div>
                     <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Tidak Aktif</p>
@@ -121,6 +142,8 @@
                 class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-red-300 opacity-0 group-hover:opacity-100 transition-opacity">
             </div>
         </div>
+
+        
 
     </div>
 
@@ -421,6 +444,47 @@
                                         </svg>
                                     </div>
                                     <input type="date" id="endDate"
+                                        class="block w-full pl-8 pr-2 py-2 text-xs font-medium bg-gray-50 border-transparent rounded-xl text-gray-600
+                       focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 hover:bg-gray-100 transition placeholder-gray-400 relative z-0">
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Date Range (Tanggal Terdaftar) --}}
+                        <div>
+                            <label
+                                class="block text-[10px] uppercase tracking-wider font-bold text-gray-400 mb-1.5">Tanggal
+                                Terdaftar</label>
+
+                            <div class="flex items-center gap-2">
+                                {{-- Start Date --}}
+                                <div class="relative flex-1 min-w-0 group">
+                                    <div
+                                        class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none z-10">
+                                        <svg class="h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <input type="date" id="regStartDate"
+                                        class="block w-full pl-8 pr-2 py-2 text-xs font-medium bg-gray-50 border-transparent rounded-xl text-gray-600
+                       focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 hover:bg-gray-100 transition placeholder-gray-400 relative z-0">
+                                </div>
+
+                                <span class="text-gray-300">-</span>
+
+                                {{-- End Date --}}
+                                <div class="relative flex-1 min-w-0 group">
+                                    <div
+                                        class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none z-10">
+                                        <svg class="h-4 w-4 text-gray-400 group-focus-within:text-blue-500 transition"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <input type="date" id="regEndDate"
                                         class="block w-full pl-8 pr-2 py-2 text-xs font-medium bg-gray-50 border-transparent rounded-xl text-gray-600
                        focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 hover:bg-gray-100 transition placeholder-gray-400 relative z-0">
                                 </div>

@@ -8,6 +8,10 @@
     <div x-data="{
         showModal: false,
         showApprovalModal: false,
+        showUnitAktifModal: false,
+        showMitraAktifModal: false,
+        searchUnitAktif: '',
+        searchMitraAktif: '',
         selected: {
             pekerja: { nama: '' },
             unit: { nama_unit: '' },
@@ -78,7 +82,7 @@
             </div>
 
             {{-- 2. GENERAL COMPANY STATS --}}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between">
                     <div>
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Pegawai</p>
@@ -100,13 +104,14 @@
                     </div>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between">
+                <div @click="showUnitAktifModal = true"
+                    class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between cursor-pointer hover:border-indigo-300 hover:shadow-md transition-all group">
                     <div>
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Unit Aktif</p>
-                        <h3 class="text-2xl font-bold text-gray-900 mt-1">12</h3>
-                        <span class="text-xs text-gray-500 mt-1">Unit Operasional</span>
+                        <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ $totalUnitAktif }}</h3>
+                        <span class="text-xs text-green-600 font-medium mt-1 inline-block">Unit Operasional</span>
                     </div>
-                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg group-hover:scale-105 transition-transform">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -115,17 +120,33 @@
                     </div>
                 </div>
 
-                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between">
+                <div @click="showMitraAktifModal = true"
+                    class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between cursor-pointer hover:border-teal-300 hover:shadow-md transition-all group">
                     <div>
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Mitra Kerja</p>
                         <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ $totalMitra }}</h3>
-                        <span class="text-xs text-gray-500 mt-1">Vendor & Klien</span>
+                        <span class="text-xs text-green-600 font-medium mt-1 inline-block">Vendor &amp; Klien</span>
                     </div>
-                    <div class="p-3 bg-teal-50 text-teal-600 rounded-lg">
+                    <div class="p-3 bg-teal-50 text-teal-600 rounded-lg group-hover:scale-105 transition-transform">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">PKWT Status Aktif</p>
+                        <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ $totalPkwtAktif }}</h3>
+                        <span class="text-xs text-emerald-600 font-medium mt-1 inline-block">Kontrak Berjalan</span>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
                 </div>
@@ -1495,6 +1516,104 @@
                 </div>
             </div>
             @endif
+
+            {{-- MODAL UNIT AKTIF --}}
+            <div x-show="showUnitAktifModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6" x-cloak>
+                <div x-show="showUnitAktifModal" x-transition.opacity @click="showUnitAktifModal = false"
+                    class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+                <div x-show="showUnitAktifModal" x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 scale-95 translate-y-8"
+                    class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-white flex flex-col max-h-[85vh]">
+                    <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-indigo-50/60">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Daftar Unit Aktif</h3>
+                            <p class="text-xs font-semibold text-indigo-600 mt-0.5">Total: {{ $totalUnitAktif }} Unit Operasional</p>
+                        </div>
+                        <button @click="showUnitAktifModal = false"
+                            class="p-2 text-gray-400 hover:text-red-500 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="px-6 pt-4 pb-2 bg-white border-b border-gray-100">
+                        <input type="text" x-model="searchUnitAktif" placeholder="Cari nama unit atau mitra..."
+                            class="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                    </div>
+                    <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-white space-y-2.5">
+                        @forelse($unitAktifList as $unitItem)
+                            @php
+                                $isHarianUnit = (int) $unitItem->sistem_pengajian === 1;
+                                $satuanLabel = $isHarianUnit ? 'Harian' : 'Borongan';
+                            @endphp
+                            <div x-show="!searchUnitAktif || '{{ strtolower(addslashes($unitItem->nama_unit . ' ' . ($unitItem->namaMitra->nama_mitra ?? ''))) }}'.includes(searchUnitAktif.toLowerCase())"
+                                class="p-3.5 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-between gap-3 hover:bg-white hover:border-indigo-200 transition">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 truncate">{{ $unitItem->nama_unit }}</p>
+                                    <p class="text-xs text-gray-500 truncate mt-0.5">MK: {{ $unitItem->namaMitra->nama_mitra ?? '-' }}</p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold {{ $isHarianUnit ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-orange-100 text-orange-700 border border-orange-200' }}">
+                                    {{ $satuanLabel }}
+                                </span>
+                            </div>
+                        @empty
+                            <div class="py-10 text-center text-sm text-gray-400">Tidak ada unit aktif.</div>
+                        @endforelse
+                    </div>
+                    <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex justify-end">
+                        <button @click="showUnitAktifModal = false"
+                            class="px-5 py-2 text-xs font-bold uppercase tracking-wider text-gray-600 bg-gray-200 hover:bg-gray-300 rounded-xl transition">Tutup</button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- MODAL MITRA KERJA AKTIF --}}
+            <div x-show="showMitraAktifModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6" x-cloak>
+                <div x-show="showMitraAktifModal" x-transition.opacity @click="showMitraAktifModal = false"
+                    class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+                <div x-show="showMitraAktifModal" x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 scale-95 translate-y-8"
+                    class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-white flex flex-col max-h-[85vh]">
+                    <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-teal-50/60">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Daftar Mitra Kerja Aktif</h3>
+                            <p class="text-xs font-semibold text-teal-600 mt-0.5">Total: {{ $totalMitra }} Mitra Aktif</p>
+                        </div>
+                        <button @click="showMitraAktifModal = false"
+                            class="p-2 text-gray-400 hover:text-red-500 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="px-6 pt-4 pb-2 bg-white border-b border-gray-100">
+                        <input type="text" x-model="searchMitraAktif" placeholder="Cari nama mitra kerja..."
+                            class="w-full px-3.5 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500">
+                    </div>
+                    <div class="p-6 overflow-y-auto custom-scrollbar flex-1 bg-white space-y-2.5">
+                        @forelse($mitraAktifList as $mitraItem)
+                            <div x-show="!searchMitraAktif || '{{ strtolower(addslashes($mitraItem->nama_mitra)) }}'.includes(searchMitraAktif.toLowerCase())"
+                                class="p-3.5 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-between gap-3 hover:bg-white hover:border-teal-200 transition">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-gray-900 truncate">{{ $mitraItem->nama_mitra }}</p>
+                                    <p class="text-xs text-gray-500 mt-0.5">
+                                        Akhir MOU: {{ $mitraItem->tgl_akhir_mou ? \Carbon\Carbon::parse($mitraItem->tgl_akhir_mou)->translatedFormat('d M Y') : '-' }}
+                                    </p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                    Aktif
+                                </span>
+                            </div>
+                        @empty
+                            <div class="py-10 text-center text-sm text-gray-400">Tidak ada mitra kerja aktif.</div>
+                        @endforelse
+                    </div>
+                    <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex justify-end">
+                        <button @click="showMitraAktifModal = false"
+                            class="px-5 py-2 text-xs font-bold uppercase tracking-wider text-gray-600 bg-gray-200 hover:bg-gray-300 rounded-xl transition">Tutup</button>
+                    </div>
+                </div>
+            </div>
 
         </div>
     @endsection

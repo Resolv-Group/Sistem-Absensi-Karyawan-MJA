@@ -32,7 +32,9 @@ $(document).ready(function () {
             $("#statusFilter").val() !== "" ||
             $("#unitFilter").val() !== "" ||
             $("#startDate").val() !== "" ||
-            $("#endDate").val() !== "";
+            $("#endDate").val() !== "" ||
+            $("#regStartDate").val() !== "" ||
+            $("#regEndDate").val() !== "";
 
         if (hasFilter) {
             $badge.removeClass("hidden");
@@ -51,6 +53,8 @@ $(document).ready(function () {
                 unit: $("#unitFilter").val(),
                 start_date: $("#startDate").val(),
                 end_date: $("#endDate").val(),
+                reg_start_date: $("#regStartDate").val(),
+                reg_end_date: $("#regEndDate").val(),
             },
             beforeSend: function () {
                 $tableWrapper.addClass("opacity-50 pointer-events-none");
@@ -77,7 +81,7 @@ $(document).ready(function () {
     });
 
     // Trigger fetch on filter changes
-    $("#statusFilter, #unitFilter, #startDate, #endDate").on("change", fetchPekerja);
+    $("#statusFilter, #unitFilter, #startDate, #endDate, #regStartDate, #regEndDate").on("change", fetchPekerja);
 
     // Reset Button
     $("#resetFilters").on("click", function () {
@@ -85,6 +89,8 @@ $(document).ready(function () {
         $("#unitFilter").val("");
         $("#startDate").val("");
         $("#endDate").val("");
+        $("#regStartDate").val("");
+        $("#regEndDate").val("");
 
         // Reset Alpine.js dropdown states
         document.querySelectorAll('[x-data]').forEach(el => {

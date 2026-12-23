@@ -10,6 +10,7 @@ use App\Models\Pekerja;
 use App\Models\Penilaian_Pkwt;
 use App\Models\PicUnit;
 use App\Models\PKWT;
+use App\Models\Unit;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -272,7 +273,28 @@ class DashboardController extends Controller
         : [];
 
     $totalPekerja = Pekerja::count();
-    $totalMitra = MitraKerja::count();
+    $totalMitra = MitraKerja::where('status_aktif', 1)->count();
+    $totalPkwtAktif = PKWT::where('status_aktif', 1)
+        ->when($isPic, function ($q) use ($accessibleUnitIds) {
+            $q->whereIn('id_unit', $accessibleUnitIds);
+        })
+        ->count();
+    $unitAktifList = Unit::where('status_aktif', 1)
+        ->with('namaMitra:id,nama_mitra')
+        ->when($isPic, function ($q) use ($accessibleUnitIds) {
+            $q->whereIn('id', $accessibleUnitIds);
+        })
+        ->orderBy('nama_unit')
+        ->get(['id', 'id_mitra_kerja', 'nama_unit', 'sistem_pengajian']);
+    $totalUnitAktif = $unitAktifList->count();
+    $mitraAktifList = MitraKerja::where('status_aktif', 1)
+        ->when($isPic, function ($q) use ($accessibleUnitIds) {
+            $q->whereHas('units', function ($qq) use ($accessibleUnitIds) {
+                $qq->whereIn('id', $accessibleUnitIds);
+            });
+        })
+        ->orderBy('nama_mitra')
+        ->get(['id', 'nama_mitra', 'tgl_akhir_mou']);
     $pegawaiBulanIni = Pekerja::whereMonth('created_at', Carbon::now()->month)
         ->whereYear('created_at', Carbon::now()->year)
         ->count();
@@ -516,6 +538,10 @@ class DashboardController extends Controller
             'absensiPendingCount' => $absensiPendingCount,
             'othersKontrak' => $othersKontrak,
             'overtimeHariIni' => $overtimeHariIni,
+            'totalPkwtAktif' => $totalPkwtAktif,
+            'unitAktifList' => $unitAktifList,
+            'totalUnitAktif' => $totalUnitAktif,
+            'mitraAktifList' => $mitraAktifList,
         ],
         compact(
             'totalPekerja',

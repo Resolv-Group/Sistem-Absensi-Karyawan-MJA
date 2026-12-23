@@ -130,6 +130,11 @@ class PekerjaController extends Controller
         $pekerjaBaru         = $baruQuery->count();
         $pekerjaPendingCount = $isGlobalUser ? $pendingPekerjaList->count() : 0;
         $tidakAktif          = $aktifQuery->count();
+        $totalPkwtAktif      = PKWT::where('status_aktif', 1)
+            ->when(!$isGlobalUser, function ($q) use ($assignedUnitIds) {
+                $q->whereIn('id_unit', $assignedUnitIds);
+            })
+            ->count();
 
 
         // --- 3. BUILD MAIN QUERY ---
@@ -174,6 +179,15 @@ class PekerjaController extends Controller
 
         $query->when($request->end_date, function ($q) use ($request) {
             $q->whereDate('tgl_bergabung', '<=', $request->end_date);
+        });
+
+        // E. Filter by Date Range (Tanggal Terdaftar / created_at)
+        $query->when($request->reg_start_date, function ($q) use ($request) {
+            $q->whereDate('created_at', '>=', $request->reg_start_date);
+        });
+
+        $query->when($request->reg_end_date, function ($q) use ($request) {
+            $q->whereDate('created_at', '<=', $request->reg_end_date);
         });
 
 
@@ -227,7 +241,7 @@ class PekerjaController extends Controller
             return view('Pekerja.partials.pekerja-table', compact('pekerja'))->render();
         }
 
-        return view('Pekerja.main-pekerja', compact('pekerja', 'totalPekerja', 'pekerjaBaru', 'tidakAktif', 'pekerjaPendingCount', 'pendingPekerjaList', 'myPendingList', 'units'));
+        return view('Pekerja.main-pekerja', compact('pekerja', 'totalPekerja', 'pekerjaBaru', 'tidakAktif', 'pekerjaPendingCount', 'pendingPekerjaList', 'myPendingList', 'units', 'totalPkwtAktif'));
     }
 
     public function PekerjaAddView()

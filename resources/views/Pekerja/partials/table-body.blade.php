@@ -66,8 +66,7 @@
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                         </path>
                     </svg>
-                    {{-- Ganti dengan variabel dinamis jika perlu: --}}
-                    {{ \Carbon\Carbon::parse($p->tgl_bergabung)->translatedFormat('d F Y') }}
+                    {{ $p->pkwtAktif?->tgl_mulai_pkwt ? \Carbon\Carbon::parse($p->pkwtAktif->tgl_mulai_pkwt)->translatedFormat('d F Y') : '-' }}
                 </div>
             </div>
         </td>
@@ -115,6 +114,10 @@
                     Non-Aktif
                 </span>
             @endif
+        </td>
+
+        <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-600">
+            {{ $p->created_at ? \Carbon\Carbon::parse($p->created_at)->translatedFormat('d F Y') : '-' }}
         </td>
 
         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
